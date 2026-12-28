@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Friday</title>
+<style>
+:root{--bg:#eef3f7;--ink:#0d2438;--soft:#52677a;--line:#c6d4df;--a:#0877a8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#07192a;--ink:#e4f4ff;--soft:#91aec4;--line:#1d3b53;--a:#4fd2ff;color-scheme:dark}}
+body{margin:0 auto;max-width:520px;padding:24px 18px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font:600 20px/1 system-ui;color:var(--a);margin:0}
+#v{font:300 64px/1.1 system-ui;font-variant-numeric:tabular-nums;margin:18px 0 0}
+h2{font-size:17px;margin:28px 0 4px}
+p{margin:4px 0;color:var(--soft)}
+li{list-style:none;border-top:1px solid var(--line);padding:10px 0}
+ul{padding:0;margin:0}
+</style></head><body>
+<h1>Friday</h1><div id="v">…</div><p id="s">Cargando</p><p>Dinero simulado, precios reales de Bitso.</p>
+<h2>Qué está haciendo</h2><ul id="st"></ul>
+<h2>Operaciones</h2><ul id="tr"></ul>
+<script>
+const $=id=>document.getElementById(id), n={btc_mxn:"Bitcoin",eth_mxn:"Ethereum"};
+const li=(u,t)=>{const e=document.createElement("li");e.textContent=t;$(u).append(e)};
+async function load(){
+ try{
+  const d=await (await fetch("data.json?"+Date.now())).json(), e=d.equity.at(-1);
+  $("v").textContent="$"+e[1].toFixed(2);
+  $("s").textContent="Sin tocar nada tendrías $"+e[2].toFixed(2)+". Última revisión: "+new Date(d.updated*1000).toLocaleString("es-MX");
+  $("st").textContent=$("tr").textContent="";
+  for(const b in d.status) li("st",n[b]+": "+d.status[b]);
+  for(const t of d.trades.slice(-20).reverse()) li("tr",t.type+" de "+n[t.book]+(t.type==="Venta"?" ("+(t.result>=0?"+":"")+t.result.toFixed(2)+" pesos)":"")+": "+t.why);
+  if(!d.trades.length) li("tr","Todavía no hay operaciones. Es normal al principio.");
+ }catch(x){$("s").textContent="Aún no hay datos. Ejecuta Friday en la pestaña Actions y vuelve a abrir."}
+}
+load();setInterval(load,60000);
+</script></body></html>
